@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.github
+Dockerfile
+docker-compose.yml
+compose.yaml
+.env*
+!.env.example
+npm-debug.log*
+README.md

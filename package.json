@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev-server": "next dev",
+    "docker-compose-up": " docker-compose up -d",
+    "docker-build": "docker build -t vak-life:local .",
     "docker-server": "docker run -d --name vak-life -p 3000:3000 vak-life:local",
     "build": "next build",
     "start": "next start",

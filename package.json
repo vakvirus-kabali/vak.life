@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev-server": "next dev",
+    "docker-server": "docker run -d --name vak-life -p 3000:3000 vak-life:local",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

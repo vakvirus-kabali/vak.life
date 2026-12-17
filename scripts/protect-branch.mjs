@@ -47,11 +47,9 @@ async function main() {
 
   const repository = await request(`/repos/${owner}/${repo}`);
 
-  const branch = repository.default_branch;
-  const endpoint = `/repos/${owner}/${repo}/branches/${encodeURIComponent(branch)}/protection`;
+  const branches = [...new Set([repository.default_branch, "dev"])];
 
   console.log(`Repository : ${owner}/${repo}`);
-  console.log(`Branch     : ${branch}`);
 
   const policy = {
     required_status_checks: null,
@@ -68,44 +66,41 @@ async function main() {
     required_conversation_resolution: true,
   };
 
-  console.log("\nPolicy:");
-  console.log("- Pull requests required");
-  console.log("- Approvals required: 0");
-  console.log("- Stale approvals dismissed");
-  console.log("- Conversation resolution required");
-  console.log("- Linear history required");
-  console.log("- Force pushes disabled");
-  console.log("- Branch deletion disabled");
-  console.log("- Admin enforcement enabled");
+  for (const branch of branches) {
+    console.log(`\nProtecting branch: ${branch}`);
 
-  if (!APPLY) {
-    console.log("\nPreview only. No changes made.");
-    console.log("Run with --apply to enable protection.");
-    return;
+    const endpoint = `/repos/${owner}/${repo}/branches/${encodeURIComponent(branch)}/protection`;
+
+    // Confirm branch exists
+    await request(
+      `/repos/${owner}/${repo}/branches/${encodeURIComponent(branch)}`,
+    );
+
+    if (!APPLY) {
+      console.log("Preview only. No changes made.");
+      continue;
+    }
+
+    await request(endpoint, {
+      method: "PUT",
+      body: JSON.stringify(policy),
+    });
+
+    const result = await request(endpoint);
+
+    console.log("Protection verified:", {
+      branch,
+      protected: true,
+      approvals:
+        result.required_pull_request_reviews.required_approving_review_count,
+      linearHistory: result.required_linear_history.enabled,
+      forcePushes: result.allow_force_pushes.enabled,
+      deletions: result.allow_deletions.enabled,
+      conversationResolution: result.required_conversation_resolution.enabled,
+    });
   }
 
-  await request(endpoint, {
-    method: "PUT",
-    body: JSON.stringify(policy),
-  });
-
-  console.log("\nProtection applied. Verifying...");
-
-  const result = await request(endpoint);
-
-  console.log("\nVerification:");
-  console.log({
-    branch,
-    protected: true,
-    approvals:
-      result.required_pull_request_reviews.required_approving_review_count,
-    linearHistory: result.required_linear_history.enabled,
-    forcePushes: result.allow_force_pushes.enabled,
-    deletions: result.allow_deletions.enabled,
-    conversationResolution: result.required_conversation_resolution.enabled,
-  });
-
-  console.log("\nSUCCESS: Branch protection configured.");
+  console.log("\nSUCCESS: Branch protection process completed.");
 }
 
 main().catch((error) => {

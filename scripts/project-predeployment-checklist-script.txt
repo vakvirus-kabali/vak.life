@@ -1,0 +1,21 @@
+
+# 1. Confirm the GitHub remote
+git remote -v
+
+# 2. Check the current branch
+git branch --show-current
+
+# 3. Check for local changes
+git status
+
+# 4. Check the latest local commit
+git log -1 --oneline
+
+# 5. Check Node.js
+node -v
+
+# 6. Check npm
+npm -v
+
+# 7. Inspect the project files
+Get-ChildItem

@@ -14,3 +14,31 @@ Virtual Machine Platform: Windows virtualization support
 WSL 2: Linux environment inside Windows
 Docker: Engine Runs containers
 Docker Compose: Manages multiple containers
+
+<!-- Deployment Architecture -->
+
+       KABALI
+
+Local Development
+|
+v
+Git Branch
+|
+v
+GitHub
+|
+v
+GitHub Actions
+|
+v
+Dell T150
+Ubuntu Server
+|
+v
+Docker Engine
+|
+v
+Docker Container
+|
+v
+VAK.life

@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "docker:build": "docker compose build",
+    "docker:config": "docker compose config",
     "docker:up": "docker compose up -d --build",
     "docker:down": "docker compose down",
     "docker:ps": "docker compose ps",

@@ -20,3 +20,8 @@ npm -v
 
 # 7. Inspect the project files
 Get-ChildItem
+
+Test-Path Dockerfile
+Test-Path docker-compose.yml
+Test-Path compose.yaml
+Test-Path .dockerignore

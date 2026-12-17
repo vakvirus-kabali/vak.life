@@ -3,10 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev-server": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "docker:build": "docker compose build",
+    "docker:config": "docker compose config",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:ps": "docker compose ps",
+    "docker:logs": "docker compose logs -f",
+    "branch:protect": "node scripts/protect-branch.mjs",
+    "branch:protect-apply": "node scripts/protect-branch.mjs --apply"
   },
   "dependencies": {
     "next": "16.5.1",

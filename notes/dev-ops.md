@@ -1,4 +1,4 @@
-<!-- Commands -->
+<!-- Docker Commands -->
 
 docker --version
 docker compose version
@@ -42,3 +42,8 @@ Docker Container
 |
 v
 VAK.life
+
+<!-- ================To Access Kaala from Kabali -->
+
+Test-NetConnection 192.168.1.7 -Port 22
+ssh vakadmin@192.168.1.7

@@ -14,9 +14,9 @@ services:
       - .env
 
     environment:
-      NODE_ENV: production
-      PORT: 3000
-      HOSTNAME: "0.0.0.0"
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-3000}
+      HOSTNAME: ${APP_LISTEN_HOST:-0.0.0.0}
 
     restart: unless-stopped
     init: true

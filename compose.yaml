@@ -1,21 +1,21 @@
 services:
   web:
+    image: ${GHCR_IMAGE:-vak-life}:${IMAGE_TAG:-local}
+
     build:
       context: .
       dockerfile: Dockerfile
 
-    image: vak-life:local
-
     ports:
-      - "3000:3000"
+      - "${APP_BIND_ADDRESS:-127.0.0.1}:${APP_HOST_PORT:-3000}:3000"
 
     env_file:
-      - .env
+      - ${APP_RUNTIME_ENV_FILE:-.env}
 
     environment:
-      NODE_ENV: production
-      PORT: 3000
-      HOSTNAME: "0.0.0.0"
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-3000}
+      HOSTNAME: ${APP_LISTEN_HOST:-0.0.0.0}
 
     restart: unless-stopped
     init: true

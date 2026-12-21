@@ -10,40 +10,44 @@
 **Domain management:** Hostinger\
 **Source control and CI/CD:** GitHub and GitHub Actions
 
-------------------------------------------------------------------------
+---
 
 ## 1. Infrastructure overview
 
-  -----------------------------------------------------------------------
-  Component                           Responsibility
-  ----------------------------------- -----------------------------------
-  Kabali                              Local development and verification
+---
 
-  GitHub                              Source control, branches, pull
-                                      requests and workflow definitions
+Component Responsibility
 
-  GitHub Actions                      Continuous Integration and
-                                      deployment orchestration
+---
 
-  GHCR                                Docker image storage
+Kabali Local development and verification
 
-  Kala --- Dell PowerEdge T150        Development and production Docker
-                                      hosting
+GitHub Source control, branches, pull
+requests and workflow definitions
 
-  Self-hosted GitHub Actions runner   Executes deployment jobs on Kala
+GitHub Actions Continuous Integration and
+deployment orchestration
 
-  Docker / Docker Compose             Application container runtime and
-                                      service management
+GHCR Docker image storage
 
-  NGINX                               Reverse proxy to the application
-                                      containers
+Kala --- Dell PowerEdge T150 Development and production Docker
+hosting
 
-  Cloudflare                          External connectivity layer
+Self-hosted GitHub Actions runner Executes deployment jobs on Kala
 
-  Hostinger                           Domain management
+Docker / Docker Compose Application container runtime and
+service management
 
-  Next.js                             Web application framework
-  -----------------------------------------------------------------------
+NGINX Reverse proxy to the application
+containers
+
+Cloudflare External connectivity layer
+
+Hostinger Domain management
+
+Next.js Web application framework
+
+---
 
 VAK.life now has an operational CI/CD pipeline. GitHub Actions validates
 code, publishes Docker images to GHCR and deploys to the appropriate
@@ -56,7 +60,7 @@ run and the project owner's browser check of `https://vak.life`.
 
 The agreed promotion flow is:
 
-``` text
+```text
 Feature branch
       |
       v
@@ -92,7 +96,7 @@ and validation.
 
 Run in PowerShell:
 
-``` powershell
+```powershell
 wsl --status
 wsl --version
 docker --version
@@ -105,14 +109,14 @@ git --version
 
 Move to the project directory:
 
-``` powershell
+```powershell
 cd D:\APPs\vak.life
 Get-Location
 ```
 
 ## 4. Git preflight and change review
 
-``` powershell
+```powershell
 git remote -v
 git branch --show-current
 git status -sb
@@ -122,7 +126,7 @@ git log -5 --oneline --decorate
 
 Review before committing:
 
-``` powershell
+```powershell
 git diff
 git add <file-or-folder>
 git diff --cached
@@ -138,43 +142,47 @@ before merging.
 Keep this reference synchronized with the actual `package.json` scripts
 whenever they change.
 
-  -----------------------------------------------------------------------
-  Script                              Purpose
-  ----------------------------------- -----------------------------------
-  `dev-server`                        Starts the Next.js development
-                                      server
+---
 
-  `build`                             Builds the Next.js application for
-                                      production
+Script Purpose
 
-  `start`                             Starts the standard Next.js
-                                      production server
+---
 
-  `lint`                              Runs ESLint
+`dev-server` Starts the Next.js development
+server
 
-  `docker:build`                      Builds Compose services
+`build` Builds the Next.js application for
+production
 
-  `docker:config`                     Validates resolved Compose
-                                      configuration
+`start` Starts the standard Next.js
+production server
 
-  `docker:up`                         Builds and starts Compose services
+`lint` Runs ESLint
 
-  `docker:down`                       Stops and removes Compose
-                                      containers and default network
+`docker:build` Builds Compose services
 
-  `docker:ps`                         Displays Compose service status
+`docker:config` Validates resolved Compose
+configuration
 
-  `docker:logs`                       Follows Compose service logs
+`docker:up` Builds and starts Compose services
 
-  `branch:protect`                    Previews branch-protection changes
+`docker:down` Stops and removes Compose
+containers and default network
 
-  `branch:protect-apply`              Applies and verifies
-                                      branch-protection settings
-  -----------------------------------------------------------------------
+`docker:ps` Displays Compose service status
+
+`docker:logs` Follows Compose service logs
+
+`branch:protect` Previews branch-protection changes
+
+`branch:protect-apply` Applies and verifies
+branch-protection settings
+
+---
 
 Example:
 
-``` powershell
+```powershell
 npm run lint
 npm run build
 npm run docker:config
@@ -202,7 +210,7 @@ and real environment files from the Docker build context.
 
 Build and inspect locally:
 
-``` powershell
+```powershell
 docker build -t vak-life:local .
 docker images
 docker image inspect vak-life:local
@@ -210,7 +218,7 @@ docker image inspect vak-life:local
 
 Use Docker Compose for normal service operation:
 
-``` powershell
+```powershell
 docker compose config
 docker compose up -d --build
 docker compose ps
@@ -226,7 +234,7 @@ command; it can remove persistent volumes.
 The repository contains `.env.example` for non-secret configuration.
 Real environment files must remain untracked.
 
-``` powershell
+```powershell
 git check-ignore -v .env .env.example
 git ls-files -- .env
 ```
@@ -241,14 +249,14 @@ The authoritative workflow is `.github/workflows/ci.yml`.
 
 At a high level:
 
--   Pull requests targeting `dev` or `master` run CI verification.
--   Pushes to `dev` run CI, publish a development image to GHCR and
-    deploy the development Compose project on Kala.
--   Pushes to `master` run CI, publish a commit-SHA-tagged production
-    image and deploy the production Compose project on Kala.
--   Deployment jobs use the self-hosted runner.
--   Deployment jobs verify container health after recreating the
-    service.
+- Pull requests targeting `dev` or `master` run CI verification.
+- Pushes to `dev` run CI, publish a development image to GHCR and
+  deploy the development Compose project on Kala.
+- Pushes to `master` run CI, publish a commit-SHA-tagged production
+  image and deploy the production Compose project on Kala.
+- Deployment jobs use the self-hosted runner.
+- Deployment jobs verify container health after recreating the
+  service.
 
 The dedicated guide explains the workflow, image tags, runner,
 environment separation, troubleshooting and operational checks:
@@ -257,13 +265,17 @@ environment separation, troubleshooting and operational checks:
 
 ## 9. Deployment environments
 
-  ------------------------------------------------------------------------------------------------------
-  Environment   Compose project   Compose file                                Host port Public hostname
-  ------------- ----------------- ----------------------------------- ----------------- ----------------
-  Development   `vak-life-dev`    `/opt/vak-life-dev-compose.yaml`               `3001` `dev.vak.life`
+---
 
-  Production    `vak-life-repo`   `/opt/vak-life-repo/compose.yaml`              `3000` `vak.life`
-  ------------------------------------------------------------------------------------------------------
+Environment Compose project Compose file Host port Public hostname
+
+---
+
+Development `vak-life-dev` `/opt/vak-life-dev-compose.yaml` `3001` `dev.vak.life`
+
+Production `vak-life-repo` `/opt/vak-life-repo/compose.yaml` `3000` `vak.life`
+
+---
 
 The application ports bind to loopback on Kala. NGINX proxies public
 requests to the appropriate local port. Preserve the existing Compose
@@ -287,27 +299,29 @@ been implemented and verified.
 
 ## 11. Reusability register
 
-  Asset                                                   Classification
-  ------------------------------------------------------- ------------------
-  Git and environment preflight commands                  Reusable
-  `.dockerignore` and environment-file handling pattern   Reusable
-  Next.js multi-stage Dockerfile                          Adaptable
-  Docker Compose environment pattern                      Adaptable
-  GitHub Actions CI/CD workflow                           Adaptable
-  GHCR SHA-based image tagging                            Reusable pattern
-  Self-hosted runner deployment pattern                   Adaptable
-  VAK.life content, domains and server paths              Project-specific
+Asset Classification
+
+---
+
+Git and environment preflight commands Reusable
+`.dockerignore` and environment-file handling pattern Reusable
+Next.js multi-stage Dockerfile Adaptable
+Docker Compose environment pattern Adaptable
+GitHub Actions CI/CD workflow Adaptable
+GHCR SHA-based image tagging Reusable pattern
+Self-hosted runner deployment pattern Adaptable
+VAK.life content, domains and server paths Project-specific
 
 The engineering principle is: **Build Once, Document Once, Automate
 Once, Reuse Everywhere.**
 
-------------------------------------------------------------------------
+---
 
 ## Related documentation
 
--   [CI/CD Handbook](VAK-life-CI-CD-Handbook.md)
--   [DevOps notes](dev-ops.md)
--   [Cloudflare and NGINX architecture
-    handbook](cloudflare-nginx-handbook-with-architecture.md)
--   [Ubuntu server setup and
-    troubleshooting](ubuntu-server-setup-and-troubleshooting.md)
+- [CI/CD Handbook](VAK-life-CI-CD-Handbook.md)
+- [DevOps notes](dev-ops.md)
+- [Cloudflare and NGINX architecture
+  handbook](cloudflare-nginx-handbook-with-architecture.md)
+- [Ubuntu server setup and
+  troubleshooting](ubuntu-server-setup-and-troubleshooting.md)

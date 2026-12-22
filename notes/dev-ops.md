@@ -125,7 +125,42 @@ sudo -u vakadmin docker ps
 The runner must be online and able to access Docker for deployment jobs
 to execute.
 
-## 8. Documentation
+## 8. Security Checks
+
+echo "===== 1. FIREWALL ====="
+sudo ufw status verbose
+
+echo
+echo "===== 2. LISTENING PORTS ====="
+sudo ss -tulpen
+
+echo
+echo "===== 3. CLOUDFLARED SERVICE ====="
+sudo systemctl status cloudflared --no-pager
+
+echo
+echo "===== 4. SSH SECURITY SETTINGS ====="
+sudo sshd -T | grep -E \
+'^(port|permitrootlogin|passwordauthentication|pubkeyauthentication|permitempty passwords|maxauthtries)'
+
+echo
+echo "===== 5. FAIL2BAN ====="
+if command -v fail2ban-client >/dev/null 2>&1; then
+sudo fail2ban-client status
+else
+echo "Fail2ban is not installed."
+fi
+
+echo
+echo "===== 6. DOCKER CONTAINERS ====="
+sudo docker ps --format \
+'table {{.Names}}\t{{.Ports}}\t{{.Status}}'
+
+echo
+echo "===== 7. SYSTEM UPDATES ====="
+sudo apt list --upgradable 2>/dev/null
+
+## 9. Documentation
 
 - [VAK.life CI/CD Handbook](VAK-life-CI-CD-Handbook.md) --- CI/CD
   flow, workflow jobs, GHCR, deployment, runner, verification and

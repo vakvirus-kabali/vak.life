@@ -23,7 +23,7 @@ your actual details.
 
 After logging in on the server, install updates:
 
-``` bash
+```bash
 sudo apt update
 sudo apt upgrade -y
 ```
@@ -34,7 +34,7 @@ sudo apt upgrade -y
 
 **On Kala (Ubuntu):**
 
-``` bash
+```bash
 hostname -I
 ```
 
@@ -42,7 +42,7 @@ Write down Kala's IPv4 address, for example `192.168.1.7`.
 
 **On Kabali (Windows PowerShell):**
 
-``` powershell
+```powershell
 ipconfig
 ```
 
@@ -58,7 +58,7 @@ SSH lets Kabali connect to Kala using the network.
 
 **On Kala:**
 
-``` bash
+```bash
 sudo apt update
 sudo apt install -y openssh-server
 sudo systemctl enable --now ssh
@@ -69,7 +69,7 @@ sudo systemctl status ssh --no-pager
 
 If SSH is not running, try:
 
-``` bash
+```bash
 sudo systemctl enable --now ssh
 ```
 
@@ -85,7 +85,7 @@ connect to Kala.
 
 If you do not already have an SSH key, create one:
 
-``` powershell
+```powershell
 ssh-keygen -t ed25519
 ```
 
@@ -94,7 +94,7 @@ to protect the key. Never share the private key file.
 
 Show the public key:
 
-``` powershell
+```powershell
 Get-Content "$env:USERPROFILE\.ssh\id_ed25519.pub"
 ```
 
@@ -103,7 +103,7 @@ Add the full public-key line to the Ubuntu user's
 
 **On Kala:**
 
-``` bash
+```bash
 mkdir -p ~/.ssh
 chmod 700 ~/.ssh
 chmod 600 ~/.ssh/authorized_keys
@@ -112,7 +112,7 @@ chown -R "$USER":"$USER" ~/.ssh
 
 **On Kabali:** Try to connect:
 
-``` powershell
+```powershell
 ssh <UBUNTU-USER>@<SERVER-IP>
 ```
 
@@ -128,27 +128,27 @@ own address as the allowed source.
 
 **On Kala:** First look at the current rules:
 
-``` bash
+```bash
 sudo ufw status numbered
 ```
 
 Allow Kabali to connect to SSH. Replace the example address with
 Kabali's real IPv4 address:
 
-``` bash
+```bash
 sudo ufw allow from <KABALI-IP> to any port 22 proto tcp
 ```
 
 Check the rules again:
 
-``` bash
+```bash
 sudo ufw status numbered
 ```
 
 If the firewall is not active, turn it on only after confirming the SSH
 allow rule is present:
 
-``` bash
+```bash
 sudo ufw enable
 sudo ufw status verbose
 ```
@@ -157,20 +157,20 @@ Keep the server's monitor and keyboard available while testing.
 
 **On Kabali (PowerShell):**
 
-``` powershell
+```powershell
 Test-NetConnection <SERVER-IP> -Port 22
 ```
 
 **Check:** `TcpTestSucceeded` should show `True`. Then try:
 
-``` powershell
+```powershell
 ssh <UBUNTU-USER>@<SERVER-IP>
 ```
 
 When the new connection works, you can remove an old, incorrect firewall
 rule:
 
-``` bash
+```bash
 sudo ufw status numbered
 sudo ufw delete <RULE-NUMBER>
 ```
@@ -189,14 +189,14 @@ window. Keep your current connection open.**
 
 **On Kala:**
 
-``` bash
+```bash
 sudoedit /etc/ssh/sshd_config
 ```
 
 Find these settings. Add them if they are missing, or change their
 values:
 
-``` text
+```text
 PubkeyAuthentication yes
 PasswordAuthentication no
 KbdInteractiveAuthentication no
@@ -204,7 +204,7 @@ KbdInteractiveAuthentication no
 
 Save and close the file. Check that the settings are valid:
 
-``` bash
+```bash
 sudo sshd -t
 ```
 
@@ -213,7 +213,7 @@ first.
 
 If there is no error, reload SSH:
 
-``` bash
+```bash
 sudo systemctl reload ssh
 ```
 
@@ -224,68 +224,20 @@ connection again.
 local monitor and keyboard to correct the SSH settings. Do not close
 your working connection until the new test succeeds.
 
-## 7. Fix common problems
+## 7. Trouble-Shooting
 
-  ------------------------------------------------------------------------------------------------------------------
-  What you see                      Check                                       What to do
-  --------------------------------- ------------------------------------------- ------------------------------------
-  `Connection timed out`            On Kala: `hostname -I` and                  Check that the server address is
-                                    `sudo ufw status numbered`                  correct and the firewall allows
-                                                                                Kabali's address on port 22. Check
-                                                                                that both computers are on the same
-                                                                                network.
-
-  `Connection refused`              On Kala:                                    Start SSH with
-                                    `sudo systemctl status ssh --no-pager`      `sudo systemctl enable --now ssh`.
-
-  `Permission denied (publickey)`   On Kala: `ls -ld ~/.ssh` and                Check that the public key is in the
-                                    `ls -l ~/.ssh/authorized_keys`              correct Ubuntu user's file and that
-                                                                                the permissions in Section 4 are
-                                                                                set.
-
-  Kala's address has changed        On Kala: `hostname -I`                      Use the new address to connect. Ask
-                                                                                the router to reserve an address for
-                                                                                Kala so it stays the same.
-
-  SSH works on Kala but not from    On Kabali:                                  Check the firewall rule, both
-  Kabali                            `Test-NetConnection <SERVER-IP> -Port 22`   network addresses and the network
-                                                                                cable or Wi-Fi connection.
-
-  SSH will not start                On Kala:                                    Read the error shown. Check the SSH
-                                    `sudo journalctl -u ssh -n 50 --no-pager`   settings with `sudo sshd -t` before
-                                                                                restarting the service.
-  ------------------------------------------------------------------------------------------------------------------
-
-More network checks:
-
-**On Kala:**
-
-``` bash
-ip -br address
-ip route
-```
-
-**On Kabali (PowerShell):**
-
-``` powershell
-ipconfig
-ping <SERVER-IP>
-Test-NetConnection <SERVER-IP> -Port 22
-```
-
-A ping can fail even when SSH works, because some networks block ping.
-Use `Test-NetConnection` to check the SSH port.
+Please check the troubleshooting-ssh-connectivityand-ufw.md file in this folder
 
 ## 8. Final check
 
--   [ ] Ubuntu starts and you can log in on the server.
--   [ ] You know Kabali's and Kala's network addresses.
--   [ ] SSH is running on Kala.
--   [ ] Kabali can connect to Kala using its SSH key.
--   [ ] The firewall allows SSH from Kabali's correct address.
--   [ ] Password-based SSH sign-in is turned off only after key sign-in
-    has been tested.
--   [ ] You tested a new SSH connection after making the changes.
+- [ ] Ubuntu starts and you can log in on the server.
+- [ ] You know Kabali's and Kala's network addresses.
+- [ ] SSH is running on Kala.
+- [ ] Kabali can connect to Kala using its SSH key.
+- [ ] The firewall allows SSH from Kabali's correct address.
+- [ ] Password-based SSH sign-in is turned off only after key sign-in
+      has been tested.
+- [ ] You tested a new SSH connection after making the changes.
 
 **Safety reminder:** Keep access to Kala's monitor and keyboard while
 changing SSH or firewall settings. Do not remove the only working way

@@ -127,6 +127,8 @@ to execute.
 
 ## 8. Security Checks
 
+<!-- We inspect Firewall, Ports, Cloudflared SSH Security Fail2Ban Docker containers and system updates -->
+
 echo "===== 1. FIREWALL ====="
 sudo ufw status verbose
 

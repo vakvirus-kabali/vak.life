@@ -1,6 +1,6 @@
-# VAK.life CI/CD
+# VAK.life Pipeline and Deployment Workflow
 # Flow:
-# PR -> Build and Verify
+# PR -> CI - Build and Verification
 # Push to dev -> Build -> Publish dev image -> Deploy development
 # Push to master -> Build -> Publish production image -> Approval -> Deploy production
 
@@ -33,7 +33,7 @@ jobs:
   # Runs for pull requests and pushes to dev/master.
   # --------------------------------------------------
   build-and-verify:
-    name: Build and Verify
+    name: CI - Build and Verification
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -67,7 +67,7 @@ jobs:
   # successful push to dev.
   # --------------------------------------------------
   publish-image:
-    name: Publish Development Image
+    name: CD- PUBLISH Development Image
     needs: build-and-verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
@@ -101,7 +101,7 @@ jobs:
   # Uses the independent development Compose project.
   # --------------------------------------------------
   deploy-dev:
-    name: Deploy to Kala Development
+    name: CD - DEPLOY Development(KAALA)
     needs: publish-image
     runs-on: self-hosted
 
@@ -169,7 +169,7 @@ jobs:
   # The commit SHA identifies the exact production image.
   # --------------------------------------------------
   publish-production-image:
-    name: Publish Production Image
+    name: CD - PUBLISH Production Image
     needs: build-and-verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
@@ -205,7 +205,7 @@ jobs:
   # Compose file, ports and runtime environment file.
   # --------------------------------------------------
   deploy-production:
-    name: Deploy to Kala Production
+    name: CD - DEPLOY Production(KAALA)
     needs: publish-production-image
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
 

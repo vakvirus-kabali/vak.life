@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VAK.life
 
-## Getting Started
+VAK.life is a Next.js personal portfolio and wildlife photography
+project, hosted on a self-managed Dell PowerEdge T150 server.
 
-First, run the development server:
+## Technology and infrastructure
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+-   **Application:** Next.js
+-   **Source control:** GitHub
+-   **CI/CD:** GitHub Actions
+-   **Container registry:** GitHub Container Registry (GHCR)
+-   **Container runtime:** Docker and Docker Compose
+-   **Production host:** Kala --- Dell PowerEdge T150 running Ubuntu
+-   **Reverse proxy:** NGINX
+-   **External connectivity:** Cloudflare
+-   **Domain management:** Hostinger
+-   **Local development:** Kabali
+
+## Environments
+
+  ------------------------------------------------------------------------
+  Environment             URL                      Purpose
+  ----------------------- ------------------------ -----------------------
+  Development             `https://dev.vak.life`   Integration and
+                                                   validation before
+                                                   production promotion
+
+  Production              `https://vak.life`       Public application
+  ------------------------------------------------------------------------
+
+## Development and release flow
+
+``` text
+Feature branch
+     |
+     v
+Local implementation and testing on Kabali
+     |
+     v
+Pull request and CI verification
+     |
+     v
+Merge into dev -> automated development deployment
+     |
+     v
+Validate dev.vak.life
+     |
+     v
+Production approval and promotion to master
+     |
+     v
+Automated production deployment
+     |
+     v
+Validate vak.life
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Documentation
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Project engineering and operations guides are maintained in
+[`notes/`](notes/):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+-   [VAK.life Engineering
+    Handbook](notes/VAK-life-Engineering-Handbook.md) --- local
+    development, Git workflow, Docker and environment management.
+-   [VAK.life CI/CD Handbook](notes/VAK-life-CI-CD-Handbook.md) ---
+    GitHub Actions, CI checks, GHCR image publishing, self-hosted
+    runner, development and production deployment, verification and
+    troubleshooting.
+-   [DevOps notes](notes/dev-ops.md) --- quick server and infrastructure
+    commands.
+-   [Cloudflare and NGINX architecture
+    handbook](notes/cloudflare-nginx-handbook-with-architecture.md) ---
+    domain routing and reverse proxy architecture.
+-   [Ubuntu server setup and
+    troubleshooting](notes/ubuntu-server-setup-and-troubleshooting.md)
+    --- server setup and operational reference.
 
-## Learn More
+## Local development
 
-To learn more about Next.js, take a look at the following resources:
+Install dependencies:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+``` bash
+npm ci
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Start the Next.js development server using the script defined by the
+project:
 
-## Deploy on Vercel
+``` bash
+npm run dev-server
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Run checks and build:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+``` bash
+npm run lint
+npm run build
+```
+
+See the engineering handbook for Docker and Compose commands.
+
+## CI/CD source of truth
+
+The implemented workflow is
+[`/.github/workflows/ci.yml`](.github/workflows/ci.yml). The workflow
+file and the current deployment configuration are authoritative; update
+the handbook whenever those implementations change.
+
+## Engineering principle
+
+**Build Once, Document Once, Automate Once, Reuse Everywhere.**
+
+VAK.life is also the proving ground for engineering practices that may
+later be extracted into a reusable VAK Engineering Boilerplate
+repository.

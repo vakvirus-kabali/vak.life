@@ -1,4 +1,7 @@
+# Compose file for Vak Life application
 services:
+  # --------------------------------------------------
+  # PRODUCTION: Web service
   web:
     image: ${GHCR_IMAGE:-vak-life}:${IMAGE_TAG:-local}
 

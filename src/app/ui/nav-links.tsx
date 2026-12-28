@@ -3,20 +3,25 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 
+const navItems = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+];
+
 export function NavLinks() {
   const pathname = usePathname();
 
   return (
     <nav>
-      <Link className={`link ${pathname === "/" ? "active" : ""}`} href="/">
-        Home
-      </Link>
-      <Link
-        className={`link ${pathname === "/about" ? "active" : ""}`}
-        href="/about"
-      >
-        About
-      </Link>
+      {navItems.map((item) => (
+        <Link
+          key={item.href}
+          className={`link ${pathname === item.href ? "active" : ""}`}
+          href={item.href}
+        >
+          {item.label}
+        </Link>
+      ))}
     </nav>
   );
 }

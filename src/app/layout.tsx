@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div>VAK.life</div>
           <NavLinks />
         </header>
-        <main>{children}</main>
+        <main className="flex flex-col justify-between p-24">{children}</main>
         <footer>
           <p>&copy; {currentYear} Venkat Avinash Karra. All rights reserved.</p>
         </footer>
